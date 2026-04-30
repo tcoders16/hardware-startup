@@ -1,0 +1,339 @@
+{
+  "project": "factory-pulse-mvp",
+  "owner": "Om Solanki (om@resso.ai)",
+  "date": "2026-04-24",
+  "one_liner": "An AI brain that sits on top of factory's existing sensors and answers 'what's wrong with my machine?' in plain language (Gujarati/Hindi/English).",
+
+  "goal": {
+    "immediate": "Ship a demo-able working product in 24 hours. Start WhatsApp marketing day 2.",
+    "month_1": "5 paying pilot customers at ₹4,999/month in Ahmedabad/Rajkot.",
+    "month_6": "50 paying customers, ₹25 lakh ARR.",
+    "year_1": "150 customers, ₹90 lakh ARR, first hire (sales/support)."
+  },
+
+  "wedge": {
+    "target_customer": {
+      "profile": "Small-medium Indian manufacturers, 5-50 machines, ₹2-50Cr revenue",
+      "decision_maker": "Factory owner (2nd/3rd gen family business, age 45-60, speaks Gujarati/Hindi/English, WhatsApp-native)",
+      "location": "Ahmedabad, Rajkot, Surat, Pune, Aurangabad, Coimbatore, Ludhiana",
+      "best_verticals": ["auto ancillary", "precision CNC machining", "pharma API", "injection molding", "textile machinery"],
+      "pain_points": [
+        "Unplanned breakdowns costing ₹50K-₹5L per incident (1-3/month per critical machine)",
+        "Over-maintenance of healthy machines wasting ₹8-40L/year",
+        "Missed deliveries to tier-1 customers causing contract loss",
+        "Quality drift catching batches 2 weeks too late",
+        "Key-person risk from tribal maintenance knowledge"
+      ],
+      "typical_annual_preventable_loss": "₹30-50 lakh per small factory",
+      "psychological_price_threshold": "₹5,000/month (can expense without CA approval)"
+    },
+    "differentiation": [
+      "AI chat in Gujarati/Hindi (nobody else has this)",
+      "Plug-and-play 5-minute onboarding vs 3-month enterprise deployment",
+      "₹5K/month vs ₹50K-₹2L/month for mid-market competitors",
+      "Sensor-agnostic (no hardware lock-in)",
+      "WhatsApp-native UX vs English dashboard UX"
+    ],
+    "market_size": {
+      "addressable_indian_smb_factories": 400000,
+      "current_penetration_by_any_branded_product": "less than 1%",
+      "current_penetration_by_local_integrators": "3-5%",
+      "untapped_percentage": "95%+"
+    }
+  },
+
+  "current_state": {
+    "slice_1_complete": true,
+    "slice_1_details": {
+      "location": "/Users/omkumarsolanki/WorkSpace/hardware-startup/factory-pulse-mvp/backend",
+      "what_works": [
+        "Python 3.14 venv with FastAPI, SQLModel, paho-mqtt, pydantic installed",
+        "SQLite DB with 4 tables: machine, reading, anomaly, chatmessage",
+        "3 seeded machines: M1 (lathe), M2 (mill), M3 (press)",
+        "Simulator publishes fake telemetry every 2s to HiveMQ public broker",
+        "MQTT topic: factory-pulse-omkumarsolanki/{machine_id}/telemetry (namespaced to avoid collision)",
+        "FastAPI backend subscribes, validates with Pydantic, inserts to SQLite",
+        "Lifespan hook launches MQTT ingestor on startup",
+        "GET /health endpoint returns ok",
+        "Verified end-to-end: 24 readings landed in DB during 8s test"
+      ],
+      "how_to_run": [
+        "cd factory-pulse-mvp/backend",
+        "source .venv/bin/activate",
+        "Terminal 1: uvicorn app.main:app --reload --port 8000",
+        "Terminal 2: python -m app.ingest.simulator",
+        "Terminal 3: sqlite3 factory_pulse.db 'select count(*) from reading;'"
+      ]
+    },
+    "remaining_slices": [
+      "Slice 2: rule-based anomaly detection (skip ML for now)",
+      "Slice 3: REST endpoints + WebSocket /live",
+      "Slice 4: Next.js dashboard with 3 machine cards + sparklines",
+      "Slice 5: Chat panel + Claude API + 3 tools (skip LangGraph, direct API call)",
+      "Slice 6: Deploy + record demo + landing page"
+    ]
+  },
+
+  "launch_24h_plan": {
+    "principle": "Ship the thinnest demo-able slice. Skip anything not visible in a 60-sec video.",
+    "cut_from_spec": [
+      "IsolationForest ML (use rules only)",
+      "LangGraph (call Claude API directly with tool_use)",
+      "Auth, multi-tenant, billing, Stripe",
+      "Retrain loops, model persistence",
+      "Pi gateway firmware (demo uses simulator)",
+      "Mobile-native app (responsive web is enough)",
+      "Database migrations (SQLite is fine)"
+    ],
+    "day_1_code_8_to_10_hours": [
+      {
+        "hour": "1-2",
+        "task": "Rules-based anomaly detection",
+        "deliverable": "backend/app/ml/rules.py with 4 rules: temp>80, vibration>0.65, status==stopped, usage>service_due. Hook into MQTT ingestor. Inject row into anomaly table."
+      },
+      {
+        "hour": "3-4",
+        "task": "REST + WebSocket",
+        "deliverable": "GET /machines (list with current status), GET /anomalies (recent), WebSocket /live (broadcasts new reading+anomaly JSON)"
+      },
+      {
+        "hour": "5-7",
+        "task": "Next.js dashboard",
+        "deliverable": "frontend/ with Next.js 14, Tailwind, shadcn/ui. Left panel = 3 MachineCards with temp/vibration/hours numbers + Recharts sparkline of last 30 readings + HealthPill (green/yellow/red). WebSocket hook updates cards live."
+      },
+      {
+        "hour": "8-9",
+        "task": "Chat panel + Claude",
+        "deliverable": "POST /chat endpoint. Calls Claude API (claude-3-5-sonnet) with tool_use. 3 tools: get_current_status, get_recent_anomalies, list_machines. System prompt instructs Gujarati/Hindi/English language matching. WhatsApp-style UI on right panel of dashboard."
+      },
+      {
+        "hour": "10",
+        "task": "Deploy + record demo",
+        "deliverable": [
+          "Backend on Fly.io (single VM, $5/mo)",
+          "Frontend on Vercel (free)",
+          "Simulator running on the Fly.io VM in background (systemd or tmux)",
+          "Landing page: one Next.js page, hero + embedded video + WhatsApp CTA button (wa.me link)",
+          "Record 60-sec screen video: dashboard live → inject anomaly via simulator flag → card turns red → ask 'M2 ma su thai rahyu chhe?' in chat → AI replies in Gujarati"
+        ]
+      }
+    ],
+    "day_2_sell_no_code": {
+      "morning": [
+        "Post 60-sec video to WhatsApp Status + LinkedIn + Twitter",
+        "Write 1-line pitch in Gujarati + Hindi + English",
+        "Join 5 WhatsApp groups: GCCI, Laghu Udyog Bharati, local MSME chambers, Rajkot Engineering Association, Ahmedabad SME"
+      ],
+      "afternoon": [
+        "WhatsApp 30 factory owners from personal network (family, college, temple, friends)",
+        "Message template: 'Namaste [Name]bhai, mein ek AI tool banyo chhu je tamari machines na problems pehla j khabar aape. 60-sec video joi lyo → [link]. Free trial joi chho to kaho.'",
+        "Goal: 5 factory visits booked for week 1"
+      ],
+      "evening": [
+        "Setup Google Form for sign-ups (name, factory, WhatsApp, machine count)",
+        "Setup Razorpay payment link (manual for now, no code integration)",
+        "Pricing page: ₹4,999/month with 30-day free trial, no credit card required"
+      ]
+    }
+  },
+
+  "tech_stack_final": {
+    "backend": {
+      "language": "Python 3.11+",
+      "framework": "FastAPI",
+      "mqtt": "paho-mqtt + HiveMQ public broker (demo) / HiveMQ Cloud (prod)",
+      "db": "SQLite (MVP) → Postgres at 50+ customers",
+      "llm": "Anthropic Claude 3.5 Sonnet via anthropic SDK, with tool_use (skip LangGraph for speed)",
+      "anomaly": "Rule-based only for launch (IsolationForest post-launch)"
+    },
+    "frontend": {
+      "framework": "Next.js 14 App Router",
+      "style": "Tailwind + shadcn/ui",
+      "state": "Zustand",
+      "charts": "Recharts",
+      "chat_ui": "WhatsApp-style (green bubbles for user, gray for agent)"
+    },
+    "deploy": {
+      "backend": "Fly.io single VM, $5/month",
+      "frontend": "Vercel free tier",
+      "broker": "HiveMQ public (demo) → HiveMQ Cloud $50/month (at 10+ customers)",
+      "total_infra_cost_month_1": "$10/month + Claude API usage (~$20/month for 100 chats/day)"
+    }
+  },
+
+  "pricing": {
+    "starter": {
+      "price": "₹4,999/month per factory (not per machine)",
+      "annual_prepay": "₹48,000/year (20% off)",
+      "includes": [
+        "Up to 20 machines",
+        "Real-time dashboard",
+        "AI chat in Gujarati/Hindi/English",
+        "WhatsApp alerts for anomalies",
+        "90-day history",
+        "Pre-flashed Pi gateway (₹4,000 one-time, optional)",
+        "WhatsApp support",
+        "Monthly PDF health report",
+        "No contract, cancel anytime",
+        "30-day free trial, no credit card required"
+      ]
+    },
+    "growth_tier_later": {
+      "price": "₹9,999/month",
+      "includes": ["Up to 50 machines", "1-year history", "Priority support", "API access"]
+    },
+    "pro_tier_later": {
+      "price": "₹19,999/month",
+      "includes": ["Unlimited machines", "SAP/Tally integration", "Dedicated account manager", "Custom SLA"]
+    }
+  },
+
+  "competitors": {
+    "enterprise_ignore": {
+      "players": ["Siemens MindSphere", "Augury", "GE Predix", "PTC ThingWorx"],
+      "price_range": "₹40L-₹2Cr/year",
+      "threat_level": "zero — their economics prevent reaching your wedge"
+    },
+    "mid_market_indian": {
+      "players": ["Infinite Uptime", "Flutura", "Detect Technologies", "Uptime AI"],
+      "price_range": "₹50K-₹2L per machine per year",
+      "threat_level": "low — targets enterprise, won't come downmarket in 18-24 months"
+    },
+    "iiot_platforms_closest_price": {
+      "players": ["Fogwing", "Factana", "Altizon", "Inspace IoT"],
+      "price_range": "₹5K-₹80K/month",
+      "threat_level": "medium — closest pricing but English-only, dashboard-first, no AI chat"
+    },
+    "local_integrators_real_day1_competition": {
+      "profile": "1-5 person shops in each industrial city bundling Node-RED + InfluxDB + Grafana",
+      "price_range": "₹1-3L one-time + ₹60K-₹1L/year AMC",
+      "weakness": "no AI, no updates, no multi-city support, breaks when integrator on vacation",
+      "how_you_win": "packaged product + cloud updates + LLM chat + Gujarati/Hindi"
+    },
+    "global_llm_startups": {
+      "players": ["Plant AI", "Factory.ai", "Nowadays"],
+      "price_range": "$500-$5000/month",
+      "threat_level": "low for 18-24 months — US/EU focused, not localized to India"
+    }
+  },
+
+  "sales_playbook": {
+    "cac_targets": {
+      "referral_from_existing_customer": "₹1,000-₹3,000 (best)",
+      "trade_association_events": "₹5,000-₹10,000",
+      "cold_whatsapp_visits": "₹8,000-₹15,000",
+      "google_facebook_ads": "avoid — bad fit for SMB India"
+    },
+    "ltv_cac_math": {
+      "monthly_price": 4999,
+      "estimated_retention_months": 24,
+      "ltv": 119976,
+      "target_cac": 10000,
+      "ltv_cac_ratio": "12x (healthy is >3x)"
+    },
+    "channels_in_priority_order": [
+      "1. Personal network WhatsApp (family, college, temple, friends who own factories)",
+      "2. Referrals from first 5 customers",
+      "3. GCCI / Laghu Udyog Bharati / FICCI-SMB / Rajkot Engineering Association events",
+      "4. WhatsApp business groups in industrial clusters",
+      "5. Case study-driven LinkedIn (after month 3)"
+    ],
+    "closing_script_gujarati": "Saheb, ek mahino free trial. Tamari machines na temperature, vibration 24/7 watch thay. Kai pan unusual hoy to WhatsApp par alert mali jashe — Gujarati ma. 5 minute ma setup. Jo nahi gamay to cancel kari shako. Risk su chhe?",
+    "objection_handling": {
+      "too_expensive": "Ek divas nu production loss kitu thay chhe? ₹50,000? Amaro tool mahine ₹5,000 — ek j breakdown roke to saal bhar mate paisa vasooL thai jaay.",
+      "we_have_our_own_guy": "Tamaro guy badhu karto hashe, pan 24/7 watch kari shake? Rate na 2 vage? Saturday saanje? Amari AI karshe.",
+      "don't_trust_ai": "AI decision nathi leti. Bas alert aape chhe. Final call tamaro j. Jevi WhatsApp notification, em j.",
+      "looks_complicated": "Ek dabbi lagavi — power + ethernet. 5 minute ma chalu. WhatsApp jevu sahelu chhe.",
+      "competitors_quoted_cheaper": "Local guy ₹2L one-time lai ne chhodi jase. Apne cloud thi month by month service aapie chhie — update thay, improve thay, support male."
+    },
+    "week_1_goal": "5 factory visits, 2 pilots signed (free trial)",
+    "month_1_goal": "5 paying customers at ₹4,999/month = ₹25K MRR",
+    "month_6_goal": "50 paying customers = ₹2.5L MRR = ₹30L ARR"
+  },
+
+  "marketing_content": {
+    "60_sec_demo_script": [
+      "0-5s: Hero shot of dashboard with 3 machine cards running live",
+      "5-15s: 'Tamari machines na problems pehla j khabar pade — tamari bhasha ma'",
+      "15-25s: Zoom into M2 card, temperature climbs, turns red",
+      "25-35s: Click chat, type 'M2 ma su thai rahyu chhe?'",
+      "35-50s: AI replies in Gujarati: 'M2 nu temperature 87°C chhe, safe limit 80°C thi vadhare. Chhella kalak ma 4 var alert aavi. Cooling check karo.'",
+      "50-60s: CTA — '₹4,999/month. 30-day free trial. WhatsApp kari shako.'"
+    ],
+    "whatsapp_outreach_template_gujarati": "Namaste [Name]bhai, hu Om. Resso ma kaam karu chhu pan hamna ek AI tool banyo chhe factory owners mate — tamari machines na problems pehla j khabar aape, Gujarati ma WhatsApp par. 60 second no video chhe [link]. Free trial joi chho to kaho. Koi push nathi.",
+    "landing_page_hero": "Tamari machines ne pehla j khabar pade — tamari bhasha ma. AI jevi tamari factory par 24/7 watch rakhe.",
+    "landing_page_sections": [
+      "Hero + 60-sec demo video (autoplay muted)",
+      "3 problems (breakdowns, quality drift, missed deliveries)",
+      "3 solutions (live dashboard, Gujarati AI chat, WhatsApp alerts)",
+      "Pricing: ₹4,999/month, 30-day trial",
+      "3 testimonials (collect after first 3 pilots)",
+      "CTA: WhatsApp button linking to wa.me/91XXXXXXXXXX"
+    ]
+  },
+
+  "risks_and_mitigations": {
+    "risk_1_cac_too_high": {
+      "risk": "Can't reach factory owners cheaply",
+      "mitigation": "Focus on 1-2 cities (Ahmedabad + Rajkot), work trade associations, optimize referral engine with first 5 customers"
+    },
+    "risk_2_churn": {
+      "risk": "Customers cancel in month 2-3 because AI isn't catching enough real problems",
+      "mitigation": "Engineer early wins. Alert on trivial things in week 1 to prove the thing works. Call every customer in week 2 to explain alerts."
+    },
+    "risk_3_one_person_burnout": {
+      "risk": "80+ hour weeks for 2 years",
+      "mitigation": "Find cofounder doing sales/ops. You CANNOT be both engineer and salesperson at 50 customers."
+    },
+    "risk_4_copycat": {
+      "risk": "Someone clones MVP in 4 weeks",
+      "mitigation": "Architecture is NOT the moat. Distribution + language + trust is. Get 20 paying customers before anyone notices."
+    },
+    "risk_5_hardware_drag": {
+      "risk": "Shipping Pis + supporting wiring drowns you",
+      "mitigation": "Refuse 'no PLC' customers for year 1. Only take customers with existing MQTT or modern PLCs. Narrow scope = speed."
+    }
+  },
+
+  "what_to_ask_next_claude_session": [
+    "Build slice 2: rule-based anomaly detection. Hook into MQTT ingestor. Use these rules: temp > safe_temp_max, vibration > safe_vibration_max, status unexpected stop. Write to Anomaly table with human-readable reason.",
+    "Build slice 3: GET /machines, GET /anomalies, WebSocket /live. Make ingestor broadcast {reading, anomaly} JSON to all connected WS clients.",
+    "Build slice 4: Next.js 14 frontend with 3 machine cards, sparklines, health pill. Zustand store fed by WebSocket. Tailwind + shadcn dark mode.",
+    "Build slice 5: Chat panel. Use Anthropic SDK directly (not LangGraph). 3 tools: get_current_status(machine_id), get_recent_anomalies(machine_id, hours), list_machines(). System prompt instructs Gujarati/Hindi/English matching.",
+    "Build slice 6: Deploy to Fly.io + Vercel. Record 60-sec demo. Build 1-page landing site. Set up Google Form for signups."
+  ],
+
+  "env_required": {
+    "ANTHROPIC_API_KEY": "required for slice 5 chat",
+    "MQTT_BROKER": "broker.hivemq.com (default)",
+    "MQTT_PORT": 1883,
+    "MQTT_TOPIC_PREFIX": "factory-pulse-omkumarsolanki",
+    "DB_PATH": "factory_pulse.db"
+  },
+
+  "key_numbers_to_memorize": {
+    "target_customer_size": "5-50 machines, ₹2-50Cr revenue",
+    "psychological_price_point": "₹5,000/month",
+    "annual_preventable_loss_per_factory": "₹30-50 lakh",
+    "customer_roi": "25x (₹60K cost vs ₹15L savings)",
+    "addressable_market": "400,000 Indian SMB factories",
+    "current_penetration": "less than 5%",
+    "competitive_window": "18-24 months before major competitor emerges",
+    "year_1_target": "150 customers, ₹90 lakh ARR",
+    "year_3_target": "800 customers, ₹4 crore ARR",
+    "year_5_exit_potential": "₹50-200 crore acquisition"
+  },
+
+  "decision_principles": {
+    "1": "Ship the demo-able slice, cut everything else.",
+    "2": "Distribution > tech. Architecture is NOT the moat.",
+    "3": "Price at ₹5K/month. Below CA-approval threshold.",
+    "4": "Build in Gujarati/Hindi first, English second.",
+    "5": "Refuse complex hardware customers in year 1.",
+    "6": "WhatsApp is the channel. Not email, not LinkedIn.",
+    "7": "Get 20 customers before anyone notices — they become your moat.",
+    "8": "One monolith, no Kubernetes, no Kafka until 500+ customers.",
+    "9": "Visit 5 factories this week before writing more code.",
+    "10": "Every feature must fit in the 60-second demo or it's cut."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "/Users/omkumarsolanki/WorkSpace/hardware-startup/factory-pulse-mvp/backend/.venv/bin/uvicorn",
+      "runtimeArgs": [
+        "--app-dir",
+        "/Users/omkumarsolanki/WorkSpace/hardware-startup/factory-pulse-mvp/backend",
+        "app.main:app",
+        "--reload",
+        "--port",
+        "8000"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "/Users/omkumarsolanki/WorkSpace/hardware-startup/factory-pulse-mvp/frontend",
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    }
+  ]
+}
