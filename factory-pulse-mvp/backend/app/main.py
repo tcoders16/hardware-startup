@@ -21,14 +21,14 @@ async def lifespan(app: FastAPI):
     ingestor = MQTTIngestor(broadcast=manager.broadcast)
     await ingestor.start()
     app.state.ingestor = ingestor
-    log.info("FactoryPulse started.")
+    log.info("Kavach started.")
     try:
         yield
     finally:
         await ingestor.stop()
 
 
-app = FastAPI(title="FactoryPulse API", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Kavach API", version="0.2.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

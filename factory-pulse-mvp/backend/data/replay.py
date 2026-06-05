@@ -1,4 +1,4 @@
-"""AI4I 2020 → FactoryPulse replay.
+"""AI4I 2020 → Kavach replay.
 
 Loads the real UCI AI4I dataset and publishes each row through the MQTT
 pipeline at a configurable speed — identical to what a real press would send.

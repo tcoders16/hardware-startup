@@ -1,0 +1,105 @@
+<svg viewBox="0 0 1200 700" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+    <style><![CDATA[
+      .box { fill: #f6f7f8; stroke: #d4d7dc; stroke-width: 1.2; }
+      .brain { fill: #eef0f3; stroke: #b8bcc4; stroke-width: 1.8; }
+      .accent { fill: #c2410c; }
+      .ttl { font-weight: 600; font-size: 16px; fill: #111; }
+      .sub { font-size: 13px; fill: #6b7280; }
+      .lbl { font-size: 11px; font-family: 'JetBrains Mono', ui-monospace, monospace; fill: #6b7280; letter-spacing: 0.04em; }
+      .tag { font-weight: 600; font-size: 10px; font-family: 'JetBrains Mono', ui-monospace, monospace; fill: #6b7280; letter-spacing: 0.12em; }
+      .head { font-weight: 700; font-size: 22px; fill: #111; }
+      .head-sub { font-size: 14px; fill: #6b7280; }
+      .line { stroke: #6b7280; stroke-width: 1.5; fill: none; }
+    ]]></style>
+  </defs>
+
+  <text x="40" y="44" class="head">Kavach — system architecture (MVP)</text>
+  <text x="40" y="68" class="head-sub">5 boxes. 4 contracts. That is the whole MVP.</text>
+
+  <!-- SOURCE -->
+  <rect class="box" x="40" y="110" width="200" height="120" rx="8"/>
+  <text x="140" y="148" text-anchor="middle" class="tag">SOURCE</text>
+  <text x="140" y="178" text-anchor="middle" class="ttl">Machine</text>
+  <text x="140" y="200" text-anchor="middle" class="sub">simulator now</text>
+  <text x="140" y="218" text-anchor="middle" class="sub">real Haitian press later</text>
+
+  <!-- MQTT BUS -->
+  <rect class="box" x="280" y="110" width="180" height="120" rx="8"/>
+  <text x="370" y="148" text-anchor="middle" class="tag">MESSAGE BUS</text>
+  <text x="370" y="178" text-anchor="middle" class="ttl">MQTT</text>
+  <text x="370" y="200" text-anchor="middle" class="sub">HiveMQ Cloud</text>
+  <text x="370" y="218" text-anchor="middle" class="sub">pub/sub broker</text>
+
+  <!-- BRAIN -->
+  <rect class="brain" x="500" y="90" width="430" height="520" rx="10"/>
+  <text x="715" y="120" text-anchor="middle" class="tag">BRAIN — FASTAPI BACKEND</text>
+
+  <rect class="box" x="520" y="140" width="390" height="62" rx="6"/>
+  <text x="715" y="166" text-anchor="middle" class="ttl">Ingestor</text>
+  <text x="715" y="186" text-anchor="middle" class="sub">validate → save → trigger rules → broadcast</text>
+
+  <rect class="box" x="520" y="220" width="185" height="80" rx="6"/>
+  <text x="612" y="247" text-anchor="middle" class="ttl">Rules engine</text>
+  <text x="612" y="266" text-anchor="middle" class="sub">deterministic checks</text>
+  <text x="612" y="284" text-anchor="middle" class="lbl">+ profiles → ₹ saved</text>
+
+  <rect class="box" x="725" y="220" width="185" height="80" rx="6"/>
+  <text x="817" y="247" text-anchor="middle" class="ttl">Storage</text>
+  <text x="817" y="266" text-anchor="middle" class="sub">SQLite (week 1)</text>
+  <text x="817" y="284" text-anchor="middle" class="lbl">Postgres later</text>
+
+  <rect class="box" x="520" y="320" width="390" height="75" rx="6"/>
+  <text x="715" y="346" text-anchor="middle" class="ttl">WhatsApp composer</text>
+  <text x="715" y="366" text-anchor="middle" class="sub">OpenAI writes Gujarati/Hindi/English alert</text>
+  <text x="715" y="384" text-anchor="middle" class="lbl">→ Twilio send</text>
+
+  <rect class="box" x="520" y="415" width="390" height="75" rx="6"/>
+  <text x="715" y="441" text-anchor="middle" class="ttl">Chat agent</text>
+  <text x="715" y="461" text-anchor="middle" class="sub">OpenAI + 3 tools</text>
+  <text x="715" y="479" text-anchor="middle" class="lbl">status · anomalies · machines</text>
+
+  <rect class="box" x="520" y="510" width="390" height="75" rx="6"/>
+  <text x="715" y="536" text-anchor="middle" class="ttl">WebSocket /live</text>
+  <text x="715" y="556" text-anchor="middle" class="sub">broadcast every reading + anomaly</text>
+  <text x="715" y="574" text-anchor="middle" class="lbl">→ dashboard subscribes</text>
+
+  <!-- OUTPUTS -->
+  <rect class="box" x="970" y="140" width="190" height="110" rx="8"/>
+  <text x="1065" y="172" text-anchor="middle" class="tag">OUTPUT 1</text>
+  <text x="1065" y="200" text-anchor="middle" class="ttl">Owner's phone</text>
+  <text x="1065" y="222" text-anchor="middle" class="sub">WhatsApp alert</text>
+  <text x="1065" y="240" text-anchor="middle" class="sub">in Gujarati / Hindi</text>
+
+  <rect class="box" x="970" y="280" width="190" height="110" rx="8"/>
+  <text x="1065" y="312" text-anchor="middle" class="tag">OUTPUT 2</text>
+  <text x="1065" y="340" text-anchor="middle" class="ttl">Dashboard</text>
+  <text x="1065" y="362" text-anchor="middle" class="sub">Next.js + Vercel</text>
+  <text x="1065" y="380" text-anchor="middle" class="sub">live sparklines</text>
+
+  <rect class="box" x="970" y="420" width="190" height="110" rx="8"/>
+  <text x="1065" y="452" text-anchor="middle" class="tag">OUTPUT 3</text>
+  <text x="1065" y="480" text-anchor="middle" class="ttl">Chat reply</text>
+  <text x="1065" y="502" text-anchor="middle" class="sub">in owner's language</text>
+  <text x="1065" y="520" text-anchor="middle" class="sub">via OpenAI agent</text>
+
+  <!-- ARROWS -->
+  <path class="line" d="M240,170 L278,170" marker-end="url(#arrow)"/>
+  <text x="259" y="160" text-anchor="middle" class="lbl">JSON</text>
+
+  <path class="line" d="M460,170 L518,170" marker-end="url(#arrow)"/>
+  <text x="489" y="160" text-anchor="middle" class="lbl">topic</text>
+
+  <path class="line" d="M910,355 L968,200" marker-end="url(#arrow)"/>
+  <path class="line" d="M910,547 L968,335" marker-end="url(#arrow)"/>
+  <path class="line" d="M910,452 L968,470" marker-end="url(#arrow)"/>
+  <path class="line" d="M968,400 C940,440 925,450 912,455" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+
+  <!-- CONTRACTS FOOTER -->
+  <line x1="40" y1="640" x2="1160" y2="640" stroke="#e3e5e8" stroke-width="1"/>
+  <text x="40" y="664" class="ttl">4 contracts (the only data shapes that matter)</text>
+  <text x="40" y="685" class="sub">1. TelemetryPayload (machine → MQTT)    2. ReadingOut (DB → API)    3. AnomalyOut (rules → alert + dashboard)    4. ToolResult (chat tools → LLM)</text>
+</svg>

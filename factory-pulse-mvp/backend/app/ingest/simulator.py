@@ -63,8 +63,12 @@ class PressState:
         drift = math.sin(t / 45.0) * 1.5
 
         # Hydraulic pressure
+        # When --anomaly-pressure flag is set, drift climbs 0.10 bar per 2-sec cycle.
+        # This is DEMO TIME COMPRESSION: a real Haitian pump drifts ~5 bar over 24h
+        # (~0.0001 bar/cycle). We accelerate by 1000x so a customer watching a 2-min
+        # demo sees the full degradation pattern that would unfold over days in real life.
         if anomaly_pressure:
-            self._pressure_drift = min(self._pressure_drift + 0.04, 18.0)
+            self._pressure_drift = min(self._pressure_drift + 0.10, 25.0)
         pressure = self.base_hydraulic_bar + drift + self._pressure_drift + random.gauss(0, 0.5)
 
         # Cycle time

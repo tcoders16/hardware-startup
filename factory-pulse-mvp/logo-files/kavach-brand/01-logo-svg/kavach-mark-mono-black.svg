@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110" width="500" height="550">
+  <title>Kavach mark — monochrome black</title>
+  <desc>Single-color black version for print, embroidery, engraving, and single-color applications.</desc>
+
+  <path d="M 22,34 C 22,20 34,12 50,12 C 66,12 78,20 78,36 C 88,38 92,50 86,60 C 80,68 70,68 66,60"
+        fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 22,34 C 20,46 24,56 32,60"
+        fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 32,60 C 28,72 32,84 42,90 C 54,96 66,92 66,82 C 66,74 58,72 56,80"
+        fill="none" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="29" y1="20" x2="35" y2="20" stroke="#000000" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="24" y1="26" x2="38" y2="26" stroke="#000000" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="22" y1="32" x2="42" y2="32" stroke="#000000" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="56" cy="80" r="4" fill="#000000"/>
+</svg>

@@ -83,8 +83,8 @@ DEFAULT_MACHINES = [
          mold_temp_min=58.0, mold_temp_max=72.0, baseline_shot_weight_grams=38.0),
 
     dict(slot=2, make="haitian", model="MA600",  year=2022, serial_prefix="HM600",
-         safe_hydraulic_max=150.0, baseline_cycle_sec=28.0,
-         mold_temp_min=55.0, mold_temp_max=70.0, baseline_shot_weight_grams=22.0),
+         safe_hydraulic_max=185.0, baseline_cycle_sec=28.0,
+         mold_temp_min=28.0, mold_temp_max=58.0, baseline_shot_weight_grams=22.0),
 
     dict(slot=3, make="jsw",     model="J850AD", year=2024, serial_prefix="JS850",
          safe_hydraulic_max=165.0, baseline_cycle_sec=40.0,

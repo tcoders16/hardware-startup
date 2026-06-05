@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 from typing import Optional
 
+from app.ml import degradation
 from app.models import Machine, Reading
 
 log = logging.getLogger("rules")
@@ -26,9 +27,31 @@ def check_rules(
     machine: Machine,
     reading: Reading,
     recent: list[Reading],  # last N readings for this machine, newest LAST
-) -> list[dict]:
-    """Return list of rule violations; empty list = all clear."""
+) -> tuple[list[dict], Optional[dict]]:
+    """Run heuristic rules + ML scorer.
+
+    Returns (alerts, pump_risk_dict_or_None). The pump_risk dict is the latest
+    scorer output for `machine.id` — None until we have enough warmup data.
+    The ingestor surfaces it on the live WS event so the dashboard can render
+    the gauge whether or not a rule fired.
+    """
     alerts: list[dict] = []
+
+    # ML layer — runs every reading, doesn't fire unless risk is meaningful.
+    pump_risk = degradation.score(machine.id, recent)
+    if pump_risk is not None and pump_risk["severity"] in ("high", "critical"):
+        alerts.append({
+            "severity": pump_risk["severity"],
+            "reason": (
+                f"Pump risk score {pump_risk['risk_score']:.2f} — "
+                f"baseline {pump_risk['baseline_bar']:.0f} bar, "
+                f"now {pump_risk['current_avg_bar']:.0f} bar "
+                f"({pump_risk['drift_pct']:+.1f}%), "
+                f"slope {pump_risk['slope_bar_per_min']:+.2f} bar/min. "
+                "Replace seal kit before failure."
+            ),
+            "rule_triggered": "hydraulic_pump_risk",
+        })
 
     # Rule 1 — hydraulic pressure above safe limit
     if reading.hydraulic_pressure_bar > machine.safe_hydraulic_max:
@@ -41,17 +64,24 @@ def check_rules(
             "rule_triggered": "hydraulic_pressure_max",
         })
 
-    # Rule 2 — hydraulic pressure trending up (compare last 30 vs last 5 readings)
-    if len(recent) >= 30:
-        avg_30 = _recent_avg(recent, "hydraulic_pressure_bar", 30)
-        avg_5 = _recent_avg(recent[-5:], "hydraulic_pressure_bar", 5)
-        if avg_30 and avg_5 and avg_5 > avg_30 * 1.06:
+    # Rule 2 — hydraulic pressure trending up (PUMP DEGRADATION — Sprint 1 target)
+    # Compare the OLDEST 10 readings in the buffer (true baseline from ~6 min ago)
+    # to the NEWEST 10 readings (now). With a 200-reading buffer, the oldest entries
+    # predate any short-term drift, so the baseline doesn't get polluted by the trend.
+    # ₹3,00,000+ saved per catch — see app/ml/rule_profiles.py
+    if len(recent) >= 50:
+        baseline_window = recent[:10]          # oldest 10 readings in the buffer
+        current_window = recent[-10:]          # newest 10 readings (last ~20 sec)
+        avg_base = sum(r.hydraulic_pressure_bar for r in baseline_window) / len(baseline_window)
+        avg_curr = sum(r.hydraulic_pressure_bar for r in current_window) / len(current_window)
+        if avg_base > 0 and avg_curr > avg_base * 1.04:    # 4% climb = early warning
             alerts.append({
-                "severity": "medium",
+                "severity": "high",
                 "reason": (
                     f"Hydraulic pressure trending up — "
-                    f"recent avg {avg_5:.0f} bar vs baseline {avg_30:.0f} bar. "
-                    "Possible pump degradation."
+                    f"current {avg_curr:.0f} bar vs baseline {avg_base:.0f} bar "
+                    f"({((avg_curr/avg_base)-1)*100:.1f}% increase over ~6 min). "
+                    "Pump seal/bushing degradation likely. Replace seal kit before failure."
                 ),
                 "rule_triggered": "hydraulic_pressure_trend",
             })
@@ -107,4 +137,4 @@ def check_rules(
             "rule_triggered": "alarm_codes",
         })
 
-    return alerts
+    return alerts, pump_risk

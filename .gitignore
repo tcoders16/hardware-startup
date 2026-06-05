@@ -1,0 +1,14 @@
+# OS
+.DS_Store
+
+# Claude worktrees
+.claude/worktrees/
+
+# Runtime logs / pids
+factory-pulse-mvp/.run/
+
+# Large raw datasets (not for source control)
+factory-pulse-mvp/backend/data/hydraulic_raw/
+factory-pulse-mvp/backend/data/hydraulic_raw.zip
+config.bat
+node_modules

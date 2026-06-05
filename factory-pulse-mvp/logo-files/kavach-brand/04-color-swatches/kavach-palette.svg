@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="1200" height="640">
+  <title>Kavach color palette</title>
+  <desc>The three brand colors of Kavach: Forest Teal primary, Warm Cream surface, Ember Orange accent.</desc>
+
+  <style>
+    .name { font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 18px; font-weight: 500; fill: #1A1A1A; }
+    .hex { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 16px; fill: #1A1A1A; font-weight: 500; }
+    .use { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; fill: #6B6862; letter-spacing: 0.08em; text-transform: uppercase; }
+  </style>
+
+  <rect x="0" y="0" width="600" height="320" fill="#FFF8EE"/>
+
+  <!-- Forest Teal -->
+  <rect x="30" y="30" width="170" height="170" fill="#1F4D45" rx="6"/>
+  <text x="30" y="230" class="name">forest teal</text>
+  <text x="30" y="252" class="hex">#1F4D45</text>
+  <text x="30" y="275" class="use">primary · 80% of surfaces</text>
+
+  <!-- Warm Cream -->
+  <rect x="215" y="30" width="170" height="170" fill="#FFF8EE" stroke="#1F4D45" stroke-width="0.5" rx="6"/>
+  <text x="215" y="230" class="name">warm cream</text>
+  <text x="215" y="252" class="hex">#FFF8EE</text>
+  <text x="215" y="275" class="use">surface · backgrounds</text>
+
+  <!-- Ember Orange -->
+  <rect x="400" y="30" width="170" height="170" fill="#C2410C" rx="6"/>
+  <text x="400" y="230" class="name">ember orange</text>
+  <text x="400" y="252" class="hex">#C2410C</text>
+  <text x="400" y="275" class="use">accent · alerts only</text>
+</svg>

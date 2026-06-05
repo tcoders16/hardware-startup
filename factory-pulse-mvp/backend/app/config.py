@@ -14,9 +14,9 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4o-mini"   # alerts + chat
     mqtt_broker: str = "broker.hivemq.com"
     mqtt_port: int = 1883
-    mqtt_topic_prefix: str = "factory-pulse-omkumarsolanki"
+    mqtt_topic_prefix: str = "kavach-omkumarsolanki"
     # Absolute path so backend + seed + scripts all share one DB regardless of CWD
-    db_path: str = str(BACKEND_ROOT / "factory_pulse.db")
+    db_path: str = str(BACKEND_ROOT / "kavach.db")
 
     # WhatsApp Cloud API — optional, alerts skipped if blank
     whatsapp_token: str = ""

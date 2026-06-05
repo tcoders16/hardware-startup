@@ -41,15 +41,32 @@ RULE_PROFILES: dict[str, RuleProfile] = {
         },
     },
 
-    # Pressure trending upward — early warning before hard limit
-    "hydraulic_pressure_trend": {
-        "failure_mode": "Pump degradation — early warning",
-        "time_to_failure_hours": 96,   # ~4 days
-        "estimated_savings_inr": 35000,
+    # ML risk score crossed the high threshold — Sprint 1 ML layer.
+    # Same business impact as the heuristic trend rule below, but the score
+    # gives us a calibrated 0..1 confidence we can show on the UI gauge.
+    "hydraulic_pump_risk": {
+        "failure_mode": "Hydraulic pump seizure — ML pump-risk score crossed high",
+        "time_to_failure_hours": 48,
+        "estimated_savings_inr": 300000,
         "actions": {
-            "gujarati": "Pump weak thai rahyo che. 2-3 divas ma inspection karo, weekend ma part change kari shako.",
-            "hindi": "Pump weak ho raha hai. 2-3 din mein inspection karo, weekend pe part change kar sakte ho.",
-            "english": "Pump degrading. Inspect in 2–3 days, replace part this weekend.",
+            "gujarati": "Pump risk score uchcho — 48 kalakma seal kit badlavo (~₹3,500). Nahi badlo to ₹3 lakh nukshan.",
+            "hindi": "Pump risk score zyada — 48 ghante mein seal kit badlao (~₹3,500). Nahi badle to ₹3 lakh nuksan.",
+            "english": "Pump risk score elevated — replace seal kit (~₹3,500) within 48h or face ₹3,00,000+ loss.",
+        },
+    },
+
+    # Pressure trending upward — Sprint 1 target failure mode
+    # The BIG one: catch the pump 24-72h before seizure.
+    # ₹8,500 planned fix vs ₹3,00,000+ surprise (pump + 2-3 days lost production).
+    # This is the single most expensive avoidable failure in an injection molding shop.
+    "hydraulic_pressure_trend": {
+        "failure_mode": "Hydraulic pump seizure — the #1 cause of major unplanned downtime",
+        "time_to_failure_hours": 48,   # 2 days lead time
+        "estimated_savings_inr": 300000,   # ₹3 lakh = ₹1.5L pump + ₹1.5L lost production
+        "actions": {
+            "gujarati": "Pump fail thavanu chetavni — 48 kalakma seal kit badlavo (~₹3,500). Nahi badlo to pump seize thai jashe: ₹1.5L pump + 2-3 divas band = ₹3 lakh nukshan. Aaje j action lo.",
+            "hindi": "Pump fail hone ki chetavni — 48 ghante mein seal kit badlao (~₹3,500). Agar nahi badle to pump seize hoga: ₹1.5L pump + 2-3 din band = ₹3 lakh ka nuksan. Aaj hi action lo.",
+            "english": "Pump failure warning — replace seal kit (~₹3,500) within 48h. If ignored: pump seizure = ₹1.5L pump + 2-3 days lost production = ₹3,00,000+ loss. Act today.",
         },
     },
 

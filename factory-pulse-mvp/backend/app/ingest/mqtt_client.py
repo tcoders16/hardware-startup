@@ -30,7 +30,7 @@ BroadcastHook = Callable[[dict], Awaitable[None]]
 class MQTTIngestor:
     def __init__(self, broadcast: Optional[BroadcastHook] = None) -> None:
         self._client = mqtt.Client(
-            mqtt.CallbackAPIVersion.VERSION2, client_id="factory-pulse-ingestor"
+            mqtt.CallbackAPIVersion.VERSION2, client_id="kavach-ingestor"
         )
         self._loop: Optional[asyncio.AbstractEventLoop] = None
         self._broadcast = broadcast
@@ -105,16 +105,17 @@ class MQTTIngestor:
             s.add(reading)
             s.flush()
 
-            # Pull last 50 readings for trend rules
+            # Pull last 200 readings for trend rules (~6.6 min of history at 2s/cycle).
+            # Wide enough to spot slow pump degradation without polluting the baseline.
             recent = s.exec(
                 select(Reading)
                 .where(Reading.machine_id == tel.machine_id)
                 .order_by(Reading.timestamp.desc())  # type: ignore[attr-defined]
-                .limit(50)
+                .limit(200)
             ).all()
             recent = list(reversed(recent))
 
-            violations = check_rules(machine, reading, recent)
+            violations, pump_risk = check_rules(machine, reading, recent)
 
             anomaly_dicts: list[dict] = []
             alert_payloads: list[dict] = []
@@ -185,6 +186,11 @@ class MQTTIngestor:
                 "is_anomaly": reading.is_anomaly,
                 "timestamp": reading.timestamp.isoformat(),
             }
+
+            # Sprint 1 — attach the ML pump-risk snapshot so the dashboard
+            # can render the gauge live, even when no rule has fired yet.
+            if pump_risk:
+                event["pump_risk"] = pump_risk
             if anomaly_dicts:
                 event["anomalies"] = [
                     {

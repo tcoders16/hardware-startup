@@ -86,7 +86,7 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
 
 def main() -> None:
     print("=" * 60)
-    print("FactoryPulse — AI4I 2020 Model Training & Evaluation")
+    print("Kavach — AI4I 2020 Model Training & Evaluation")
     print("=" * 60)
 
     df = pd.read_csv(DATA_PATH)

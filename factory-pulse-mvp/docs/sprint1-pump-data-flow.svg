@@ -1,0 +1,86 @@
+<svg viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+    <style><![CDATA[
+      .box { fill: #f6f7f8; stroke: #d4d7dc; stroke-width: 1.2; }
+      .accent { fill: #fff4ed; stroke: #c2410c; stroke-width: 1.5; }
+      .step { font-weight: 600; font-size: 12px; font-family: 'JetBrains Mono', ui-monospace, monospace; fill: #c2410c; letter-spacing: 0.1em; }
+      .ttl { font-weight: 600; font-size: 15px; fill: #111; }
+      .sub { font-size: 13px; fill: #555; }
+      .lbl { font-size: 11px; font-family: 'JetBrains Mono', ui-monospace, monospace; fill: #6b7280; letter-spacing: 0.04em; }
+      .head { font-weight: 700; font-size: 22px; fill: #111; }
+      .head-sub { font-size: 14px; fill: #6b7280; }
+      .line { stroke: #6b7280; stroke-width: 1.5; fill: none; }
+    ]]></style>
+  </defs>
+
+  <text x="40" y="40" class="head">Sprint 1 — How the data travels (machine → owner's phone)</text>
+  <text x="40" y="64" class="head-sub">Every 2 seconds. Total time from cycle to WhatsApp: under 10 seconds.</text>
+
+  <rect class="box" x="40" y="100" width="260" height="100" rx="6"/>
+  <text x="55" y="125" class="step">1. SOURCE</text>
+  <text x="55" y="150" class="ttl">Haitian press (or simulator)</text>
+  <text x="55" y="172" class="sub">reads register 40027 (pressure)</text>
+  <text x="55" y="190" class="lbl">hydraulic_pressure_bar = 152.3</text>
+
+  <rect class="box" x="40" y="220" width="260" height="100" rx="6"/>
+  <text x="55" y="245" class="step">2. MESSAGE BUS</text>
+  <text x="55" y="270" class="ttl">HiveMQ Cloud (MQTT)</text>
+  <text x="55" y="292" class="sub">topic: kavach/M2/telemetry</text>
+  <text x="55" y="310" class="lbl">JSON payload published</text>
+
+  <rect class="box" x="40" y="340" width="260" height="100" rx="6"/>
+  <text x="55" y="365" class="step">3. INGEST</text>
+  <text x="55" y="390" class="ttl">mqtt_client.py</text>
+  <text x="55" y="412" class="sub">validate → save to SQLite</text>
+  <text x="55" y="430" class="lbl">Reading row inserted</text>
+
+  <rect class="accent" x="40" y="460" width="260" height="120" rx="6"/>
+  <text x="55" y="485" class="step">4. RULES ENGINE</text>
+  <text x="55" y="510" class="ttl">check_hydraulic_pump_degradation</text>
+  <text x="55" y="532" class="sub">last hour avg vs daily baseline</text>
+  <text x="55" y="550" class="lbl">if avg_now &gt; baseline × 1.06:</text>
+  <text x="55" y="566" class="lbl">  → fire Anomaly</text>
+
+  <rect class="box" x="450" y="180" width="300" height="100" rx="6"/>
+  <text x="465" y="205" class="step">5A. ALERT COMPOSER</text>
+  <text x="465" y="230" class="ttl">OpenAI writes Gujarati message</text>
+  <text x="465" y="252" class="sub">"P2 — પંપ નબળો પડી રહ્યો છે..."</text>
+  <text x="465" y="270" class="lbl">→ Twilio sends WhatsApp</text>
+
+  <rect class="box" x="820" y="180" width="320" height="100" rx="6"/>
+  <text x="835" y="205" class="step">6A. OUTPUT — OWNER'S PHONE</text>
+  <text x="835" y="230" class="ttl">WhatsApp alert</text>
+  <text x="835" y="252" class="sub">"🔴 P2 — replace seal kit in 48h"</text>
+  <text x="835" y="270" class="sub">"otherwise ₹1.5L loss"</text>
+
+  <rect class="box" x="450" y="380" width="300" height="100" rx="6"/>
+  <text x="465" y="405" class="step">5B. WEBSOCKET BROADCAST</text>
+  <text x="465" y="430" class="ttl">/ws/live</text>
+  <text x="465" y="452" class="sub">type: "anomaly", machine_id: "M2"</text>
+  <text x="465" y="470" class="lbl">all connected dashboards receive</text>
+
+  <rect class="box" x="820" y="380" width="320" height="100" rx="6"/>
+  <text x="835" y="405" class="step">6B. OUTPUT — DASHBOARD</text>
+  <text x="835" y="430" class="ttl">Next.js + WebSocket</text>
+  <text x="835" y="452" class="sub">pump pill → red, trend chart climbs</text>
+  <text x="835" y="470" class="sub">₹85K added to savings hero</text>
+
+  <path class="line" d="M170,200 L170,218" marker-end="url(#ar)"/>
+  <path class="line" d="M170,320 L170,338" marker-end="url(#ar)"/>
+  <path class="line" d="M170,440 L170,458" marker-end="url(#ar)"/>
+
+  <path class="line" d="M300,500 C370,500 390,230 448,230" marker-end="url(#ar)"/>
+  <path class="line" d="M300,540 C370,540 390,430 448,430" marker-end="url(#ar)"/>
+
+  <path class="line" d="M750,230 L818,230" marker-end="url(#ar)"/>
+  <path class="line" d="M750,430 L818,430" marker-end="url(#ar)"/>
+
+  <line x1="40" y1="615" x2="1160" y2="615" stroke="#e3e5e8"/>
+  <text x="40" y="640" class="ttl">What you write in code (about 60 lines total)</text>
+  <text x="40" y="662" class="sub">1. ~15 lines in app/ml/rules.py (detection)      2. ~10 lines in rule_profiles.py (Gujarati action + ₹ saved)</text>
+  <text x="40" y="682" class="sub">3. ~30 lines in MachineCard.tsx (pump health pill + trend)     4. ~5 lines in simulator.py (realistic linear climb)</text>
+  <text x="40" y="702" class="lbl">Everything else (MQTT, WebSocket, OpenAI, Twilio, SQLite, dashboard updates) already exists in the repo.</text>
+</svg>
